@@ -1,0 +1,484 @@
+<AdminMainScreen>:
+    MDNavigationLayout:
+        
+        MDScreenManager:
+            id: admin_screen_manager
+            
+            AdminOverviewScreen:
+                name: "admin_overview"
+            
+            AdminUsersScreen:
+                name: "admin_users"
+                
+            AdminExpensesScreen:
+                name: "admin_expenses"
+                
+            AdminCategoriesScreen:
+                name: "admin_categories"
+                
+            AdminReportsScreen:
+                name: "admin_reports"
+                
+            AdminSettingsScreen:
+                name: "admin_settings"
+
+        MDNavigationDrawer:
+            id: nav_drawer
+            radius: (0, 16, 16, 0)
+
+            MDNavigationDrawerMenu:
+
+                MDNavigationDrawerHeader:
+                    title: "Admin Panel"
+                    text: "Zen Finance"
+                    spacing: "4dp"
+                    padding: "12dp", 0, 0, "56dp"
+
+                MDNavigationDrawerItem:
+                    on_release: 
+                        root.ids.nav_drawer.set_state("close")
+                        root.switch_tab("admin_overview")
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "view-dashboard"
+                    MDNavigationDrawerItemText:
+                        text: "Dashboard"
+
+                MDNavigationDrawerItem:
+                    on_release: 
+                        root.ids.nav_drawer.set_state("close")
+                        root.switch_tab("admin_users")
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "account-group"
+                    MDNavigationDrawerItemText:
+                        text: "Users"
+
+                MDNavigationDrawerItem:
+                    on_release: 
+                        root.ids.nav_drawer.set_state("close")
+                        root.switch_tab("admin_expenses")
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "finance"
+                    MDNavigationDrawerItemText:
+                        text: "Monitoring"
+
+                MDNavigationDrawerItem:
+                    on_release: 
+                        root.ids.nav_drawer.set_state("close")
+                        root.switch_tab("admin_categories")
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "shape-outline"
+                    MDNavigationDrawerItemText:
+                        text: "Categories"
+
+                MDNavigationDrawerItem:
+                    on_release: 
+                        root.ids.nav_drawer.set_state("close")
+                        root.switch_tab("admin_reports")
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "poll"
+                    MDNavigationDrawerItemText:
+                        text: "Reports"
+
+                MDNavigationDrawerItem:
+                    on_release: 
+                        root.ids.nav_drawer.set_state("close")
+                        root.switch_tab("admin_settings")
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "cog"
+                    MDNavigationDrawerItemText:
+                        text: "Settings"
+
+                MDNavigationDrawerDivider:
+
+                MDNavigationDrawerItem:
+                    on_release: app.logout_admin()
+                    MDNavigationDrawerItemLeadingIcon:
+                        icon: "logout"
+                    MDNavigationDrawerItemText:
+                        text: "Logout"
+
+#:import AdminBarChart admin_charts.AdminBarChart
+#:import AdminPieChart admin_charts.AdminPieChart
+
+<AdminOverviewScreen>:
+    md_bg_color: app.mint_bg
+    
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        MDTopAppBar:
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "menu"
+                    on_release: app.root.get_screen("admin_dashboard").ids.nav_drawer.set_state("open")
+            MDTopAppBarTitle:
+                text: "Dashboard"
+        
+        ScrollView:
+            do_scroll_x: False
+            do_scroll_y: True
+            bar_width: dp(4)
+
+            MDBoxLayout:
+                orientation: "vertical"
+                padding: dp(16)
+                spacing: dp(20)
+                adaptive_height: True
+
+                # --- 1. Stats Grid (2x2) ---
+                MDGridLayout:
+                    cols: 2
+                    spacing: dp(12)
+                    adaptive_height: True
+                    
+                    # Users
+                    AdminStatCard:
+                        id: card_users
+                        icon: "account-multiple"
+                        title: "Total Users"
+                        value: "0"
+                        sub_text: "Active"
+                        color: app.theme_cls.primaryColor
+                        
+                    # Income
+                    AdminStatCard:
+                        id: card_income
+                        icon: "cash-plus"
+                        title: "Total Income"
+                        value: "$0"
+                        sub_text: "Txns"
+                        color: (0.2, 0.7, 0.3, 1)
+
+                    # Expenses
+                    AdminStatCard:
+                        id: card_expenses
+                        icon: "cash-minus"
+                        title: "Total Expenses"
+                        value: "$0"
+                        sub_text: "Txns"
+                        color: (0.8, 0.2, 0.2, 1)
+                        
+                    # Transactions
+                    AdminStatCard:
+                        id: card_txns
+                        icon: "file-document"
+                        title: "Transactions"
+                        value: "0"
+                        sub_text: "Total" 
+                        color: (0.3, 0.3, 0.3, 1)
+
+                # --- 2. Alerts Section ---
+                MDBoxLayout:
+                    orientation: "vertical"
+                    adaptive_height: True
+                    spacing: dp(8)
+                    
+                    MDLabel:
+                        text: "High Expense Alerts (> $500)"
+                        font_style: "Title"
+                        role: "small"
+                        bold: True
+                        adaptive_height: True
+                        padding: [dp(4), 0, 0, 0]
+                        
+                    MDCard:
+                        style: "elevated"
+                        orientation: "vertical"
+                        padding: dp(0)
+                        size_hint_y: None
+                        height: dp(220)
+                        radius: [16]
+                        md_bg_color: app.cream_card
+                        
+                        ScrollView:
+                            MDList:
+                                id: alerts_list
+                                padding: dp(4)
+
+                # --- 3. Charts Section ---
+                MDBoxLayout:
+                    orientation: "vertical"
+                    adaptive_height: True
+                    spacing: dp(8)
+
+                    MDLabel:
+                        text: "Analytics"
+                        font_style: "Title"
+                        role: "small"
+                        bold: True
+                        adaptive_height: True
+                        padding: [dp(4), 0, 0, 0]
+
+                    MDBoxLayout:
+                        spacing: dp(12)
+                        adaptive_height: True
+                        height: dp(250)
+                        size_hint_y: None
+                        
+                        # Bar Chart
+                        MDCard:
+                            style: "elevated"
+                            md_bg_color: app.cream_card
+                            radius: [16]
+                            size_hint_x: 0.6
+                            padding: dp(12)
+                            
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                
+                                MDLabel:
+                                    text: "Monthly Expenses"
+                                    font_style: "Label"
+                                    role: "small"
+                                    adaptive_height: True
+                                    halign: "center"
+                                    bold: True
+                                
+                                AdminBarChart:
+                                    id: bar_chart
+                        
+                        # Pie Chart
+                        MDCard:
+                            style: "elevated"
+                            md_bg_color: app.cream_card
+                            radius: [16]
+                            size_hint_x: 0.4
+                            padding: dp(12)
+                             
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                
+                                MDLabel:
+                                    text: "Categories"
+                                    font_style: "Label"
+                                    role: "small"
+                                    adaptive_height: True
+                                    halign: "center"
+                                    bold: True
+                                
+                                AdminPieChart:
+                                    id: pie_chart
+                
+                MDWidget:
+                    size_hint_y: None
+                    height: dp(20)
+
+# Helper Widget for Stats
+<AdminStatCard@MDCard>:
+    icon: "android"
+    title: "Title"
+    value: "0"
+    sub_text: ""
+    color: [0, 0, 0, 1]
+    
+    style: "elevated"
+    padding: dp(12)
+    radius: [16]
+    size_hint_y: None
+    adaptive_height: True
+    md_bg_color: app.admin_card
+    
+    MDBoxLayout:
+        orientation: "vertical"
+        adaptive_height: True
+        spacing: dp(8)
+        
+        MDIcon:
+            icon: root.icon
+            font_size: "32sp"
+            theme_text_color: "Custom"
+            text_color: root.color
+            pos_hint: {"center_x": 0.5}
+
+        MDLabel:
+            text: root.title
+            font_style: "Label"
+            role: "medium"
+            theme_text_color: "Secondary"
+            adaptive_height: True
+            halign: "center"
+
+        MDLabel:
+            text: root.value
+            font_style: "Headline"
+            role: "small"
+            bold: True
+            adaptive_height: True
+            halign: "center"
+
+        MDLabel:
+            text: root.sub_text
+            font_style: "Label"
+            role: "small"
+            theme_text_color: "Secondary"
+            adaptive_height: True
+            halign: "center"
+
+<AdminUsersScreen>:
+    md_bg_color: app.mint_bg
+    on_enter: root.load_users()
+    
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        MDTopAppBar:
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "menu"
+                    on_release: app.root.get_screen("admin_dashboard").ids.nav_drawer.set_state("open")
+            MDTopAppBarTitle:
+                text: "User Management"
+        
+        RecycleView:
+            id: rv_users
+            viewclass: "UserListItem"
+            RecycleBoxLayout:
+                default_size: None, dp(72)
+                default_size_hint: 1, None
+                size_hint_y: None
+                height: self.minimum_height
+                orientation: "vertical"
+
+<UserListItem>:
+    on_release: root.show_details()
+    
+    MDListItemLeadingIcon:
+        icon: "account"
+    
+    MDListItemHeadlineText:
+        text: root.username
+        
+    MDListItemSupportingText:
+        text: root.email
+        
+    MDListItemTertiaryText:
+        text: "ID: " + root.user_id
+
+    # Action Icons Container (using Trailing Icon)
+    # Since MDListItem doesn't easily support multiple trailing rights without custom container
+    # We will use one trailing icon for Status, and maybe long press for delete? 
+    # Or just add a Delete button if possible.
+    # MD3 List Item structure is fixed. Let's use the trailing icon for status toggling
+    # And tap the item for details which HAS a delete button.
+    
+    ClickableTrailingIcon:
+        icon: root.status_icon
+        theme_text_color: "Custom"
+        text_color: root.status_color
+        on_release: root.toggle_status()
+
+# Dialog Content
+<UserDetailsContent>:
+    orientation: "vertical"
+    spacing: dp(10)
+    size_hint_y: None
+    height: dp(200)
+    
+    MDLabel:
+        text: "User Statistics"
+        font_style: "Title"
+        role: "small"
+        bold: True
+        adaptive_height: True
+        
+    MDGridLayout:
+        cols: 2
+        spacing: dp(10)
+        
+        MDLabel:
+            text: "Total Spent:"
+            theme_text_color: "Secondary"
+        MDLabel:
+            text: root.total_expense
+            bold: True
+            
+        MDLabel:
+            text: "Total Income:"
+            theme_text_color: "Secondary"
+        MDLabel:
+            text: root.total_income
+            bold: True
+            
+        MDLabel:
+            text: "Transactions:"
+            theme_text_color: "Secondary"
+        MDLabel:
+            text: root.txn_count
+            bold: True
+
+<AdminSettingsScreen>:
+    md_bg_color: app.mint_bg
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        MDTopAppBar:
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "menu"
+                    on_release: app.root.get_screen("admin_dashboard").ids.nav_drawer.set_state("open")
+            MDTopAppBarTitle:
+                text: "Settings"
+                
+        ScrollView:
+            MDBoxLayout:
+                orientation: "vertical"
+                padding: dp(20)
+                spacing: dp(20)
+                adaptive_height: True
+                
+                MDCard:
+                    style: "elevated"
+                    padding: dp(20)
+                    orientation: "vertical"
+                    spacing: dp(16)
+                    size_hint_y: None
+                    height: dp(350)
+                    radius: [16]
+                    md_bg_color: app.cream_card
+                    
+                    MDLabel:
+                        text: "Security"
+                        font_style: "Title"
+                        role: "medium"
+                        bold: True
+                    
+                    MDTextField:
+                        id: new_password
+                        mode: "outlined"
+                        password: True
+                        MDTextFieldHintText:
+                            text: "New Password"
+                        MDTextFieldLeadingIcon:
+                            icon: "lock"
+                            
+                    MDTextField:
+                        id: confirm_password
+                        mode: "outlined"
+                        password: True
+                        MDTextFieldHintText:
+                            text: "Confirm Password"
+                        MDTextFieldLeadingIcon:
+                            icon: "lock-check"
+                            
+                    MDButton:
+                        style: "filled"
+                        on_release: root.change_password()
+                        pos_hint: {"center_x": .5}
+                        MDButtonText:
+                            text: "Update Password"
+                            
+                MDWidget:
+                    size_hint_y: None
+                    height: dp(50)
+
+                MDButton:
+                    style: "outlined"
+                    theme_width: "Custom"
+                    size_hint_x: .8
+                    pos_hint: {"center_x": .5}
+                    on_release: app.logout_admin()
+                    MDButtonText:
+                        text: "Logout"
+                        theme_text_color: "Error"

@@ -1,0 +1,241 @@
+#:kivy 2.3.0
+#:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
+
+<AddExpenseScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(16)
+
+        canvas.before:
+            Color:
+                rgba: rgba("#F9FAFB")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Top Bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(10)
+
+            Button:
+                text: "<"
+                size_hint_x: None
+                width: dp(50)
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: 0,0,0,1
+                on_press: root.manager.current = "home"
+                canvas.before:
+                    Color:
+                        rgba: rgba("#E5E7EB")
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+            Label:
+                text: "Add Transaction"
+                font_size: "20sp"
+                bold: True
+                color: 0,0,0,1
+                halign: "left"
+                valign: "middle"
+
+        # Income / Expense Toggle
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(8)
+
+            ToggleButton:
+                text: "Income"
+                group: "type"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: (0.4,0.4,0.4,1)
+                on_press: root.manager.current = "add_income"
+                canvas.before:
+                    Color:
+                        rgba: 1,1,1,1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(12)]
+
+            ToggleButton:
+                text: "Expense"
+                group: "type"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: (1,1,1,1)
+                on_press: root.manager.current = "add_expense"
+                canvas.before:
+                    Color:
+                        rgba: rgba("#EF4444")
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(12)]
+
+        # Amount
+        Label:
+            text: "Amount"
+            size_hint_y: None
+            height: dp(20)
+            bold: True
+            color: 0,0,0,1
+            halign: "left"
+            text_size: self.width, None
+
+        TextInput:
+            id: amount_input
+            text: root.amount
+            multiline: False
+            size_hint_y: None
+            height: dp(50)
+            input_filter: "float"
+            on_text: root.amount = self.text
+            padding: [dp(10), dp(10), dp(10), dp(10)]
+            font_size: "18sp"
+            background_normal: ""
+            background_color: 1,1,1,1
+            foreground_color: 0,0,0,1
+            cursor_color: 0.93,0.27,0.27,1
+            canvas.before:
+                Color:
+                    rgba: 0.93,0.27,0.27,1
+                Line:
+                    width: 1.5
+                    rounded_rectangle: self.x, self.y, self.width, self.height, dp(10)
+
+        # Date
+        Label:
+            text: "Date"
+            size_hint_y: None
+            height: dp(20)
+            bold: True
+            color: 0,0,0,1
+            halign: "left"
+            text_size: self.width, None
+
+        Button:
+            size_hint_y: None
+            height: dp(50)
+            background_normal: ""
+            background_color: 0,0,0,0
+            color: 0,0,0,1
+            text: f"📅  {root.today_date}"
+            halign: "left"
+            on_press: pass
+            canvas.before:
+                Color:
+                    rgba: 1,1,1,1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(10)]
+
+        # Category
+        Label:
+            text: "Category"
+            bold: True
+            color: 0,0,0,1
+
+        Spinner:
+            id: category_spinner
+            text: root.category if root.category != "" else "Select Category"
+            values: root.categories
+            size_hint_y: None
+            height: dp(50)
+            background_normal: ""
+            background_color: 1,1,1,1
+            color: 0,0,0,1
+            on_text: root.select_category(self.text)
+            option_cls: 'CategoryOption'
+            canvas.before:
+                Color:
+                    rgba: 1,1,1,1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(10)]
+
+        # Note
+        Label:
+            text: "Note (Optional)"
+            size_hint_y: None
+            height: dp(20)
+            bold: True
+            color: 0,0,0,1
+
+        TextInput:
+            id: note_input
+            text: root.note
+            size_hint_y: None
+            height: dp(100)
+            background_normal: ""
+            background_color: 1,1,1,1
+            foreground_color: 0,0,0,1
+            padding: [dp(10), dp(10), dp(10), dp(10)]
+            font_size: "16sp"
+            hint_text: "Add a note..."
+            multiline: True
+            on_text: root.note = self.text
+            canvas.before:
+                Color:
+                    rgba: 0.9,0.9,0.9,1
+                Line:
+                    width: 1.2
+                    rounded_rectangle: self.x, self.y, self.width, self.height, dp(10)
+
+        # Bottom Buttons
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            spacing: dp(12)
+
+            Button:
+                text: "Save Transaction"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: 1,1,1,1
+                bold: True
+                on_press: root.save_transaction()
+                canvas.before:
+                    Color:
+                        rgba: rgba("#EF4444")
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(14)]
+
+            Button:
+                text: "Save & Add Another"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: rgba("#EF4444")
+                bold: True
+                on_press: root.save_and_add_another()
+                canvas.before:
+                    Color:
+                        rgba: rgba("#EF4444")
+                    Line:
+                        width: 1.5
+                        rounded_rectangle: self.x, self.y, self.width, self.height, dp(14)
+
+# Custom SpinnerOption with rounded corners and black font for dropdown items
+<CategoryOption@SpinnerOption>:
+    background_normal: ""
+    background_color: 1,1,1,1  # White background
+    color: 0,0,0,1             # Black font color
+    canvas.before:
+        Color:
+            rgba: self.background_color
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10), dp(10), dp(10), dp(10)]

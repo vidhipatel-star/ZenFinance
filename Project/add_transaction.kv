@@ -1,0 +1,117 @@
+<AddTransactionScreen>:
+    name: "add_transaction"
+
+    MDFloatLayout:
+        canvas.before:
+            Color:
+                rgba: 0.92, 0.98, 0.92, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        MDCard:
+            size_hint: 0.9, None
+            height: dp(560)
+            pos_hint: {"center_x": .5, "center_y": .5}
+            radius: [28]
+            md_bg_color: 1, 1, 1, 1
+            orientation: "vertical"
+            padding: dp(20)
+            spacing: dp(16)
+
+            # ---------- HEADER ----------
+            MDBoxLayout:
+                adaptive_height: True
+
+                MDButton:
+                    style: "text"
+                    on_release: app.switch_screen("home_screen")
+                    MDButtonIcon:
+                        icon: "close"
+
+                MDLabel:
+                    text: "Add Transaction"
+                    halign: "center"
+                    font_style: "Title"
+                    bold: True
+
+                MDButton:
+                    style: "filled"
+                    md_bg_color: 0.0, 0.6, 0.5, 1
+                    on_release: root.save_transaction()
+                    MDButtonText:
+                        text: "SAVE"
+                        bold: True
+
+            MDDivider:
+
+            # ---------- TYPE BUTTONS ----------
+            MDBoxLayout:
+                adaptive_size: True
+                pos_hint: {"center_x": .5}
+                padding: [0, dp(5), 0, dp(10)]
+                MDSegmentedButton:
+                    id: type_segment
+                    size_hint: None, None
+                    width: dp(200)
+                    height: dp(36)
+                    MDSegmentedButtonItem:
+                        active: True if root.tran_type == "Expense" else False
+                        selected_icon: ""
+                        on_release: root.select_type("Expense")
+                        MDSegmentButtonIcon:
+                            icon: "arrow-down-circle"
+                        MDSegmentButtonLabel:
+                            text: "Expense"
+                            font_style: "Label"
+                            role: "small"
+                    MDSegmentedButtonItem:
+                        active: True if root.tran_type == "Income" else False
+                        selected_icon: ""
+                        on_release: root.select_type("Income")
+                        MDSegmentButtonIcon:
+                            icon: "arrow-up-circle"
+                        MDSegmentButtonLabel:
+                            text: "Income"
+                            font_style: "Label"
+                            role: "small"
+
+            # ---------- FORM ----------
+            MDScrollView:
+                MDBoxLayout:
+                    orientation: "vertical"
+                    adaptive_height: True
+                    spacing: dp(14)
+
+                    MDTextField:
+                        id: amount_field
+                        mode: "outlined"
+                        hint_text: "Amount"
+                        helper_text: "Enter transaction amount"
+                        helper_text_mode: "persistent"
+                        input_filter: "float"
+
+                    MDTextField:
+                        id: title_field
+                        mode: "outlined"
+                        hint_text: "Title"
+                        helper_text: "What is this transaction for?"
+                        helper_text_mode: "persistent"
+
+                    MDTextField:
+                        id: category_field
+                        mode: "outlined"
+                        hint_text: "Category"
+                        helper_text: "Tap to choose category"
+                        helper_text_mode: "persistent"
+                        readonly: True
+                        on_focus: if self.focus: root.open_category_menu()
+
+                    MDTextField:
+                        id: date_field
+                        mode: "outlined"
+                        hint_text: "Date"
+                        helper_text: "Tap to select date"
+                        helper_text_mode: "persistent"
+                        readonly: True
+                        on_focus: if self.focus: root.open_date_picker()

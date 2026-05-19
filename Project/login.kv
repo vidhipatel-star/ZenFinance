@@ -1,0 +1,142 @@
+<LoginScreen>:
+    name: "login"
+    md_bg_color: app.mint_bg
+
+    MDBoxLayout:
+        orientation: "vertical"
+        md_bg_color: app.mint_bg
+
+        ScrollView:
+            do_scroll_x: False
+            do_scroll_y: True
+            bar_width: dp(4)
+            effect_cls: "ScrollEffect"
+
+            MDBoxLayout:
+                orientation: "vertical"
+                adaptive_height: True
+                padding: dp(24)
+                spacing: dp(24)
+                # Center content vertically if possible, but allow scrolling
+                pos_hint: {"center_x": 0.5}
+
+                MDWidget:
+                    size_hint_y: None
+                    height: dp(20)
+
+                MDCard:
+                    orientation: "vertical"
+                    size_hint: 1, None
+                    adaptive_height: True
+                    padding: dp(24)
+                    spacing: dp(16)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    shadow_softness: 15
+                    shadow_offset: (0, 4)
+                    
+                    # App Logo for branding
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        adaptive_height: True
+                        padding: [0, 0, 0, dp(10)]
+                        
+                        Image:
+                            source: "assets/logo.png"
+                            size_hint: None, None
+                            size: dp(100), dp(100)
+                            pos_hint: {"center_x": 0.5}
+                            allow_stretch: True
+                            keep_ratio: True
+
+                    MDLabel:
+                        text: "Zen Finance"
+                        font_style: "Headline"
+                        role: "small"
+                        bold: True
+                        halign: "center"
+                        adaptive_height: True
+                        theme_text_color: "Primary"
+
+                    MDLabel:
+                        text: "Sign in to your account"
+                        theme_text_color: "Secondary"
+                        font_style: "Body"
+                        role: "medium"
+                        halign: "center"
+                        adaptive_height: True
+                        padding: [0, 0, 0, dp(10)]
+
+                    MDTextField:
+                        id: email
+                        mode: "outlined"
+                        MDTextFieldHintText:
+                            text: "Email Address"
+                        MDTextFieldTrailingIcon:
+                            icon: "email"
+
+                    MDTextField:
+                        id: password
+                        mode: "outlined"
+                        password: True
+                        MDTextFieldHintText:
+                            text: "Password"
+                        MDTextFieldTrailingIcon:
+                            icon: "key-variant"
+
+                    MDLabel:
+                        id: error_label
+                        text: ""
+                        theme_text_color: "Error"
+                        font_style: "Body"
+                        role: "small"
+                        halign: "center"
+                        adaptive_height: True
+
+                    MDButton:
+                        style: "filled"
+                        size_hint_x: 1
+                        height: dp(48)
+                        on_release: root.do_login(email.text, password.text)
+                        MDButtonText:
+                            text: "LOGIN"
+                            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        spacing: dp(5)
+                        padding: [0, dp(10), 0, 0]
+                        pos_hint: {"center_x": 0.5}
+                        
+                        MDButton:
+                            style: "text"
+                            on_release: app.root.current = "forgot_password"
+                            MDButtonText:
+                                text: "Forgot Password?"
+                                text_color: app.accent_teal
+                        
+                        MDLabel:
+                            text: "|"
+                            halign: "center"
+                            adaptive_width: True
+                            theme_text_color: "Secondary"
+
+                        MDButton:
+                            style: "text"
+                            on_release: app.root.current = "signup"
+                            MDButtonText:
+                                text: "Sign Up"
+                                text_color: app.accent_teal
+                    
+                    MDButton:
+                        style: "text"
+                        pos_hint: {"center_x": 0.5}
+                        on_release: app.root.current = "admin_login"
+                        MDButtonText:
+                            text: "Admin Login"
+                            text_color: app.soft_gray
+
+                MDWidget:
+                    size_hint_y: None
+                    height: dp(20)

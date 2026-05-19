@@ -1,0 +1,326 @@
+<ExpenseItem>:
+    MDListItemLeadingIcon:
+        icon: root.icon_name
+    MDListItemHeadlineText:
+        text: root.text
+        theme_text_color: "Custom"
+        text_color: app.text_primary
+    MDListItemSupportingText:
+        text: root.secondary_text
+        theme_text_color: "Custom"
+        text_color: app.text_secondary
+    MDButton:
+        style: "text"
+        on_release: root.delete_item()
+        pos_hint: {"center_y": .5}
+        MDButtonIcon:
+            icon: "delete-outline"
+            theme_text_color: "Custom"
+            text_color: [1, 0, 0, 1]
+
+<HomeScreen>:
+    name: "home_screen"
+    md_bg_color: app.mint_bg
+
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        # 1. Fixed Sticky Header (Stationary at the top)
+        MDBoxLayout:
+            size_hint_y: None
+            height: dp(140)
+            md_bg_color: app.theme_cls.primaryColor
+            padding: [dp(24), dp(20), dp(24), dp(15)]
+            spacing: dp(10)
+            orientation: "vertical"
+            
+            # Header Content
+            MDBoxLayout:
+                adaptive_height: True
+                MDLabel:
+                    text: "Zen Finance"
+                    font_style: "Headline"
+                    role: "small"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: [1, 1, 1, 1]
+                
+                MDCard:
+                    size_hint: None, None
+                    size: dp(40), dp(40)
+                    radius: [20]
+                    md_bg_color: 1, 1, 1, 1
+                    padding: dp(5)
+                    style: "elevated"
+                    Image:
+                        source: "assets/logo.png"
+                        size_hint: 1, 1
+                        allow_stretch: True
+            
+            MDLabel:
+                text: f"Welcome, {app.username}"
+                font_style: "Body"
+                role: "medium"
+                theme_text_color: "Custom"
+                text_color: [1, 1, 1, 0.9]
+                adaptive_height: True
+
+        # 2. Main Scrollable Content (Strictly below the header)
+        MDScrollView:
+            do_scroll_x: False
+            
+            MDBoxLayout:
+                orientation: "vertical"
+                adaptive_height: True
+                padding: [dp(20), dp(20), dp(20), dp(100)] # Normal padding since it stacks below
+                spacing: dp(20)
+                
+                # Main Balance Card
+                MDCard:
+                    size_hint: 1, None
+                    height: dp(140)
+                    padding: dp(24)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    shadow_softness: 20
+                    shadow_offset: (0, 2)
+                    orientation: "vertical"
+                    
+                    MDLabel:
+                        text: "TODAY'S SPENDING"
+                        theme_text_color: "Custom"
+                        text_color: app.theme_cls.primaryColor
+                        font_style: "Label"
+                        role: "large"
+                        bold: True
+                    
+                    MDLabel:
+                        id: lbl_total_today
+                        text: "₹0.00"
+                        font_style: "Display"
+                        role: "small"
+                        theme_text_color: "Custom"
+                        text_color: app.text_primary
+                        bold: True
+                    
+                    MDLabel:
+                        text: "Daily limit: $200.00"
+                        font_style: "Body"
+                        role: "small"
+                        theme_text_color: "Custom"
+                        text_color: app.text_secondary
+                        adaptive_height: True
+
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: dp(90)
+                    spacing: dp(10)
+                    
+                    MDCard:
+                        padding: dp(12)
+                        radius: [20]
+                        md_bg_color: app.cream_card
+                        style: "filled"
+                        orientation: "vertical"
+                        MDLabel:
+                            text: "Income"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+                            font_style: "Label"
+                            role: "medium"
+                        MDLabel:
+                            id: lbl_monthly_income
+                            text: "₹0.00"
+                            theme_text_color: "Custom"
+                            text_color: [0.2, 0.7, 0.3, 1]
+                            font_style: "Title"
+                            role: "small"
+                            bold: True
+
+                    MDCard:
+                        padding: dp(12)
+                        radius: [20]
+                        md_bg_color: app.cream_card
+                        style: "filled"
+                        orientation: "vertical"
+                        MDLabel:
+                            text: "Expense"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+                            font_style: "Label"
+                            role: "medium"
+                        MDLabel:
+                            id: lbl_monthly
+                            text: "₹0.00"
+                            theme_text_color: "Custom"
+                            text_color: [0.9, 0.2, 0.2, 1]
+                            font_style: "Title"
+                            role: "small"
+                            bold: True
+
+                    MDCard:
+                        padding: dp(12)
+                        radius: [20]
+                        md_bg_color: app.cream_card
+                        style: "filled"
+                        orientation: "vertical"
+                        MDLabel:
+                            text: "Net"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+                            font_style: "Label"
+                            role: "medium"
+                        MDLabel:
+                            id: lbl_net_balance
+                            text: "₹0.00"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+                            font_style: "Title"
+                            role: "small"
+                            bold: True
+
+                # Quick Add Section
+                MDCard:
+                    size_hint_y: None
+                    adaptive_height: True
+                    padding: [dp(24), dp(20), dp(24), dp(20)]
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "outlined"
+                    orientation: "vertical"
+                    spacing: dp(16)
+                    elevation: 1
+
+                    MDLabel:
+                        text: "QUICK ADD"
+                        font_style: "Title"
+                        role: "small"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: app.theme_cls.primaryColor
+                        adaptive_height: True
+                        
+                    MDBoxLayout:
+                        adaptive_size: True
+                        pos_hint: {"center_x": .5}
+                        padding: [0, dp(4), 0, dp(4)]
+                        MDSegmentedButton:
+                            id: type_segment
+                            size_hint: None, None
+                            width: dp(200)
+                            height: dp(36)
+                            MDSegmentedButtonItem:
+                                active: True
+                                selected_icon: ""
+                                on_release: app.quick_add_type = "Expense"
+                                MDSegmentButtonLabel:
+                                    text: "Expense"
+                                    font_style: "Label"
+                                    role: "small"
+                            MDSegmentedButtonItem:
+                                selected_icon: ""
+                                on_release: app.quick_add_type = "Income"
+                                MDSegmentButtonLabel:
+                                    text: "Income"
+                                    font_style: "Label"
+                                    role: "small"
+
+                    MDGridLayout:
+                        cols: 2
+                        spacing: dp(8)
+                        adaptive_height: True
+                        
+                        MDTextField:
+                            id: field_amount
+                            mode: "outlined"
+                            input_filter: "float"
+                            theme_bg_color: "Custom"
+                            fill_color_normal: [1, 1, 1, 1]
+                            radius: [dp(12)]
+                            MDTextFieldHintText:
+                                text: "Amount (₹)"
+
+                        MDTextField:
+                            id: field_note
+                            mode: "outlined"
+                            theme_bg_color: "Custom"
+                            fill_color_normal: [1, 1, 1, 1]
+                            radius: [dp(12)]
+                            MDTextFieldHintText:
+                                text: "Note / Title"
+
+                    MDGridLayout:
+                        cols: 2
+                        spacing: dp(8)
+                        adaptive_height: True
+                        
+                        MDButton:
+                            id: btn_category
+                            style: "tonal"
+                            size_hint_x: 1
+                            on_release: app.open_category_menu()
+                            MDButtonText:
+                                text: app.selected_category
+                                halign: "center"
+
+                        MDButton:
+                            id: btn_date
+                            style: "tonal"
+                            size_hint_x: 1
+                            on_release: app.show_date_picker()
+                            MDButtonText:
+                                text: app.current_date
+                                halign: "center"
+
+                    MDButton:
+                        style: "filled"
+                        size_hint_x: 1
+                        md_bg_color: app.theme_cls.primaryColor
+                        on_release: app.add_transaction_quick()
+                        MDButtonIcon:
+                            icon: "check-circle"
+                        MDButtonText:
+                            text: "SAVE TRANSACTION"
+                            bold: True
+
+                # Recent Activity
+                MDBoxLayout:
+                    orientation: "vertical"
+                    adaptive_height: True
+                    spacing: dp(10)
+                    
+                    MDBoxLayout:
+                        adaptive_height: True
+                        MDLabel:
+                            text: "RECENT ACTIVITY"
+                            font_style: "Title"
+                            role: "small"
+                            bold: True
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+                        MDButton:
+                            style: "text"
+                            on_release: app.switch_screen("transactions_screen")
+                            MDButtonText:
+                                text: "Show All"
+                                theme_text_color: "Custom"
+                                text_color: app.theme_cls.primaryColor
+
+                    MDBoxLayout:
+                        id: activity_container
+                        orientation: "vertical"
+                        adaptive_height: True
+                        
+                        RecycleView:
+                            id: rv_expenses
+                            viewclass: 'ExpenseItem'
+                            size_hint_y: None
+                            height: dp(300)
+                            RecycleBoxLayout:
+                                default_size: None, dp(72)
+                                default_size_hint: 1, None
+                                size_hint_y: None
+                                height: self.minimum_height
+                                orientation: 'vertical'
+                                spacing: dp(10)

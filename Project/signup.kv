@@ -1,0 +1,94 @@
+<SignupScreen>:
+    name: "signup"
+    md_bg_color: app.mint_bg
+
+    MDFloatLayout:
+        # Simple background
+        md_bg_color: app.mint_bg
+
+        MDCard:
+            orientation: "vertical"
+            size_hint: 0.88, None
+            height: dp(620)
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+            padding: dp(25)
+            spacing: dp(12)
+            radius: [32]
+            md_bg_color: app.cream_card
+            style: "elevated"
+            shadow_softness: 20
+            shadow_offset: (0, 4)
+
+            Image:
+                source: "assets/logo.png"
+                size_hint: None, None
+                size: dp(80), dp(80)
+                pos_hint: {"center_x": 0.5}
+                allow_stretch: True
+
+            MDLabel:
+                text: "Join Zen Finance"
+                font_style: "Headline"
+                role: "small"
+                bold: True
+                halign: "center"
+                adaptive_height: True
+
+            MDTextField:
+                id: new_username
+                mode: "outlined"
+                MDTextFieldHintText:
+                    text: "Full Name"
+                MDTextFieldTrailingIcon:
+                    icon: "account"
+
+            MDTextField:
+                id: email
+                mode: "outlined"
+                MDTextFieldHintText:
+                    text: "Email Address"
+                MDTextFieldTrailingIcon:
+                    icon: "email"
+
+            MDTextField:
+                id: new_password
+                mode: "outlined"
+                password: True
+                MDTextFieldHintText:
+                    text: "Create Password"
+                MDTextFieldTrailingIcon:
+                    icon: "key-variant"
+
+            MDTextField:
+                id: confirm_password
+                mode: "outlined"
+                password: True
+                MDTextFieldHintText:
+                    text: "Confirm Password"
+                MDTextFieldTrailingIcon:
+                    icon: "key-variant"
+
+            MDLabel:
+                id: error_label
+                text: ""
+                theme_text_color: "Error"
+                halign: "center"
+                font_style: "Body"
+                role: "small"
+                adaptive_height: True
+
+            MDButton:
+                style: "filled"
+                size_hint_x: 1
+                on_release: root.do_signup(new_username.text, email.text, new_password.text, confirm_password.text)
+                MDButtonText:
+                    text: "CREATE ACCOUNT"
+                    pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+            MDButton:
+                style: "text"
+                pos_hint: {"center_x": 0.5}
+                on_release: app.root.current = "login"
+                MDButtonText:
+                    text: "Already using Zen? Login"
+                    text_color: app.accent_teal

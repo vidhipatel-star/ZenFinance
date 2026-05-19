@@ -1,0 +1,607 @@
+import sqlite3
+import datetime
+from random import random
+
+from kivy.lang import Builder
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.widget import Widget
+from kivy.graphics import Color, Ellipse, Rectangle, Line
+from kivy.clock import Clock
+from kivy.properties import ObjectProperty, StringProperty, NumericProperty, ListProperty
+from kivy.metrics import dp
+
+from kivymd.app import MDApp
+from kivymd.uix.screen import MDScreen
+from kivymd.uix.pickers import MDDatePicker
+from kivymd.uix.menu import MDDropdownMenu
+from kivymd.uix.card import MDCard
+from kivymd.uix.list import TwoLineAvatarIconListItem, ImageLeftWidget
+from kivymd.uix.snackbar import Snackbar
+from kivymd.uix.dialog import MDDialog
+from kivymd.uix.button import MDFlatButton
+
+# -----------------------------------------------------------------------------
+# DATABASE MANAGER
+# -----------------------------------------------------------------------------
+class DatabaseManager:
+    def __init__(self, db_name='zen_finance.db'):
+        self.conn = sqlite3.connect(db_name)
+        self.cursor = self.conn.cursor()
+        self.create_tables()
+
+    def create_tables(self):
+        # Expenses Table
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS expenses (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                amount REAL,
+                category TEXT,
+                date TEXT,
+                note TEXT
+            )
+        """)
+        # Budgets Table
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS budgets (
+                period TEXT PRIMARY KEY,
+                amount REAL
+            )
+        """)
+        # Goals Table
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS goals (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT,
+                target REAL,
+                deadline TEXT
+            )
+        """)
+        self.conn.commit()
+
+    def add_expense(self, amount, category, date, note):
+        self.cursor.execute("INSERT INTO expenses (amount, category, date, note) VALUES (?, ?, ?, ?)",
+                            (amount, category, date, note))
+        self.conn.commit()
+
+    def get_expenses(self, date_filter=None):
+        if date_filter:
+            self.cursor.execute("SELECT * FROM expenses WHERE date = ? ORDER BY id DESC", (date_filter,))
+        else:
+            self.cursor.execute("SELECT * FROM expenses ORDER BY date DESC, id DESC")
+        return self.cursor.fetchall()
+
+    def get_expenses_by_range(self, start_date, end_date):
+        self.cursor.execute("SELECT * FROM expenses WHERE date BETWEEN ? AND ? ORDER BY date ASC", (start_date, end_date))
+        return self.cursor.fetchall()
+
+    def set_budget(self, period, amount):
+        self.cursor.execute("INSERT OR REPLACE INTO budgets (period, amount) VALUES (?, ?)", (period, amount))
+        self.conn.commit()
+
+    def get_budget(self, period):
+        self.cursor.execute("SELECT amount FROM budgets WHERE period = ?", (period,))
+        res = self.cursor.fetchone()
+        return res[0] if res else 0
+
+    def add_goal(self, name, target, deadline):
+        self.cursor.execute("INSERT INTO goals (name, target, deadline) VALUES (?, ?, ?)", (name, target, deadline))
+        self.conn.commit()
+
+    def get_goals(self):
+        self.cursor.execute("SELECT * FROM goals")
+        return self.cursor.fetchall()
+
+db = DatabaseManager()
+
+# -----------------------------------------------------------------------------
+# CUSTOM CHART WIDGETS (Simple Implementation)
+# -----------------------------------------------------------------------------
+class ZenPieChart(Widget):
+    data = ObjectProperty({})  # {'Category': amount}
+
+    def update_chart(self):
+        self.canvas.clear()
+        if not self.data:
+            return
+        
+        total = sum(self.data.values())
+        if total == 0: return
+
+        angle_start = 0
+        center_x = self.center_x
+        center_y = self.center_y
+        radius = min(self.width, self.height) / 2.5
+
+        # Colors for slices
+        colors = [(0.2, 0.6, 0.8, 1), (0.9, 0.4, 0.3, 1), (0.4, 0.8, 0.4, 1), 
+                  (0.8, 0.8, 0.2, 1), (0.6, 0.3, 0.6, 1), (0.3, 0.3, 0.3, 1)]
+
+        with self.canvas:
+            for i, (cat, val) in enumerate(self.data.items()):
+                angle_end = angle_start + (360 * (val / total))
+                Color(*colors[i % len(colors)])
+                Ellipse(pos=(center_x - radius, center_y - radius), size=(radius*2, radius*2),
+                        angle_start=angle_start, angle_end=angle_end)
+                angle_start = angle_end
+
+class ZenBarChart(Widget):
+    data = ObjectProperty({}) # {'Label': value}
+
+    def update_chart(self):
+        self.canvas.clear()
+        if not self.data: return
+
+        max_val = max(self.data.values()) if self.data.values() else 1
+        count = len(self.data)
+        bar_width = (self.width / count) * 0.6
+        spacing = (self.width / count) * 0.4
+        x_offset = self.x + spacing / 2
+
+        with self.canvas:
+            Color(0.2, 0.6, 0.8, 1) # Teal bar
+            for i, (label, val) in enumerate(self.data.items()):
+                bar_height = (val / max_val) * self.height
+                Rectangle(pos=(x_offset, self.y), size=(bar_width, bar_height))
+                x_offset += bar_width + spacing
+
+# -----------------------------------------------------------------------------
+# UI LAYOUT (KV)
+# -----------------------------------------------------------------------------
+KV = '''
+#:import hex kivy.utils.get_color_from_hex
+
+<ExpenseItem>:
+    IconLeftWidget:
+        icon: root.icon_name
+
+MDScreenManager:
+    SplashScreen:
+    MainScreen:
+
+<SplashScreen>:
+    name: "splash"
+    md_bg_color: hex('#121212')
+    
+    BoxLayout:
+        orientation: 'vertical'
+        size_hint: None, None
+        size: dp(200), dp(200)
+        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+        spacing: dp(20)
+
+        MDIcon:
+            icon: "finance"
+            halign: "center"
+            theme_text_color: "Custom"
+            text_color: hex('#64ffda')
+            font_size: dp(80)
+            
+        MDLabel:
+            text: "Zen Finance"
+            halign: "center"
+            theme_text_color: "Custom"
+            text_color: hex('#ffffff')
+            font_style: "H4"
+            bold: True
+
+<MainScreen>:
+    name: "main"
+    
+    MDBottomNavigation:
+        selected_color_background: "orange"
+        text_color_active: "lightgrey"
+
+        # --- HOME SCREEN ---
+        MDBottomNavigationItem:
+            name: 'home'
+            text: 'Home'
+            icon: 'home'
+            
+            BoxLayout:
+                orientation: 'vertical'
+                padding: dp(15)
+                spacing: dp(15)
+
+                # Quick Summary Panel
+                MDCard:
+                    size_hint_y: None
+                    height: dp(100)
+                    padding: dp(15)
+                    radius: [15]
+                    md_bg_color: hex('#1f1f1f')
+                    
+                    BoxLayout:
+                        orientation: 'vertical'
+                        MDLabel:
+                            text: "Total Spent Today"
+                            theme_text_color: "Secondary"
+                            font_style: "Caption"
+                        MDLabel:
+                            id: lbl_total_today
+                            text: "$0.00"
+                            font_style: "H4"
+                            theme_text_color: "Custom"
+                            text_color: hex('#64ffda')
+                
+                # Add Expense Form (Compact)
+                MDCard:
+                    size_hint_y: None
+                    height: dp(120)
+                    padding: dp(10)
+                    radius: [15]
+                    md_bg_color: hex('#2c2c2c')
+                    orientation: 'vertical'
+
+                    BoxLayout:
+                        spacing: dp(10)
+                        MDTextField:
+                            id: field_amount
+                            hint_text: "Amount"
+                            input_filter: "float"
+                            mode: "round"
+                        
+                        MDTextField:
+                            id: field_note
+                            hint_text: "Note (Optional)"
+                            mode: "round"
+
+                    BoxLayout:
+                        spacing: dp(10)
+                        MDRaisedButton:
+                            id: btn_category
+                            text: "Category"
+                            on_release: app.open_category_menu()
+                        
+                        MDRaisedButton:
+                            id: btn_date
+                            text: "Date"
+                            on_release: app.show_date_picker()
+                        
+                        MDIconButton:
+                            icon: "plus-circle"
+                            theme_text_color: "Custom"
+                            text_color: hex('#64ffda')
+                            on_release: app.add_expense()
+
+                MDLabel:
+                    text: "Recent Transactions"
+                    font_style: "H6"
+                    size_hint_y: None
+                    height: dp(30)
+
+                # Expense List
+                RecycleView:
+                    id: rv_expenses
+                    viewclass: 'ExpenseItem'
+                    RecycleBoxLayout:
+                        default_size: None, dp(72)
+                        default_size_hint: 1, None
+                        size_hint_y: None
+                        height: self.minimum_height
+                        orientation: 'vertical'
+
+        # --- ANALYTICS SCREEN ---
+        MDBottomNavigationItem:
+            name: 'analytics'
+            text: 'Analytics'
+            icon: 'chart-pie'
+            on_tab_press: app.update_analytics()
+            
+            BoxLayout:
+                orientation: 'vertical'
+                padding: dp(20)
+                spacing: dp(20)
+                
+                MDLabel:
+                    text: "Daily Breakdown (Pie)"
+                    halign: "center"
+                    size_hint_y: None
+                    height: dp(30)
+                    font_style: "Subtitle1"
+
+                ZenPieChart:
+                    id: pie_chart
+                    size_hint_y: 0.4
+                
+                MDLabel:
+                    text: "Last 7 Days (Bar)"
+                    halign: "center"
+                    size_hint_y: None
+                    height: dp(30)
+                    font_style: "Subtitle1"
+
+                ZenBarChart:
+                    id: bar_chart
+                    size_hint_y: 0.4
+
+        # --- BUDGET & GOALS ---
+        MDBottomNavigationItem:
+            name: 'budget'
+            text: 'Budget'
+            icon: 'wallet'
+            on_tab_press: app.update_budget_ui()
+
+            ScrollView:
+                BoxLayout:
+                    orientation: 'vertical'
+                    padding: dp(20)
+                    spacing: dp(20)
+                    size_hint_y: None
+                    height: self.minimum_height
+
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: dp(15)
+                        radius: [15]
+                        size_hint_y: None
+                        height: dp(180)
+                        md_bg_color: hex('#1f1f1f')
+                        
+                        MDLabel:
+                            text: "Daily Budget Limit"
+                            font_style: "H6"
+                        
+                        BoxLayout:
+                            spacing: dp(10)
+                            MDTextField:
+                                id: field_budget_limit
+                                hint_text: "Set Daily Limit"
+                                input_filter: "float"
+                            MDRectangleFlatButton:
+                                text: "Set"
+                                on_release: app.set_budget_limit()
+                        
+                        MDLabel:
+                            id: lbl_budget_status
+                            text: "Status: Safe"
+                            theme_text_color: "Custom"
+                            text_color: "green"
+                            font_style: "Subtitle1"
+                        
+                        MDProgressBar:
+                            id: progress_budget
+                            value: 0
+                            color: hex('#64ffda')
+                    
+                    MDCard:
+                        orientation: 'vertical'
+                        padding: dp(15)
+                        radius: [15]
+                        size_hint_y: None
+                        height: dp(220)
+                        md_bg_color: hex('#1f1f1f')
+                        
+                        MDLabel:
+                            text: "Financial Goals"
+                            font_style: "H6"
+                        
+                        BoxLayout:
+                            orientation: 'vertical'
+                            spacing: dp(5)
+                            MDTextField:
+                                id: field_goal_name
+                                hint_text: "Goal Name"
+                            MDTextField:
+                                id: field_goal_target
+                                hint_text: "Target Amount"
+                                input_filter: "float"
+                            MDRaisedButton:
+                                text: "Add Goal"
+                                on_release: app.add_goal()
+                        
+                    MDList:
+                        id: list_goals
+'''
+
+# -----------------------------------------------------------------------------
+# APP LOGIC
+# -----------------------------------------------------------------------------
+
+class ExpenseItem(TwoLineAvatarIconListItem):
+    icon_name = StringProperty("cash")
+
+class SplashScreen(MDScreen):
+    def on_enter(self):
+        Clock.schedule_once(self.switch_to_home, 2.5)
+
+    def switch_to_home(self, dt):
+        self.manager.current = "main"
+
+class MainScreen(MDScreen):
+    pass
+
+class ZenFinanceApp(MDApp):
+    current_date = StringProperty(datetime.date.today().strftime('%Y-%m-%d'))
+    selected_category = StringProperty("Food")
+
+    def build(self):
+        self.theme_cls.theme_style = "Dark"
+        self.theme_cls.primary_palette = "Teal"
+        self.theme_cls.accent_palette = "Orange"
+        return Builder.load_string(KV)
+
+    def on_start(self):
+        # Initialize Menu
+        categories = ["Food", "Transport", "Shopping", "Bills", "Health", "Entertainment", "Other"]
+        menu_items = [
+            {
+                "text": f"{item}",
+                "viewclass": "OneLineListItem",
+                "on_release": lambda x=item: self.set_category(x),
+            } for item in categories
+        ]
+        self.menu = MDDropdownMenu(
+            caller=self.root.get_screen('main').ids.btn_category,
+            items=menu_items,
+            width_mult=4,
+        )
+        self.refresh_home_data()
+
+    # --- INPUT HANDLERS ---
+    def open_category_menu(self):
+        self.menu.open()
+
+    def set_category(self, text_item):
+        self.root.get_screen('main').ids.btn_category.text = text_item
+        self.selected_category = text_item
+        self.menu.dismiss()
+
+    def show_date_picker(self):
+        date_dialog = MDDatePicker()
+        date_dialog.bind(on_save=self.on_date_save)
+        date_dialog.open()
+
+    def on_date_save(self, instance, value, date_range):
+        self.current_date = str(value)
+        self.root.get_screen('main').ids.btn_date.text = str(value)
+
+    # --- DATA OPERATIONS ---
+    def add_expense(self):
+        screen = self.root.get_screen('main')
+        amount = screen.ids.field_amount.text
+        note = screen.ids.field_note.text
+        
+        if not amount:
+            self.show_alert("Please enter an amount!")
+            return
+
+        db.add_expense(float(amount), self.selected_category, self.current_date, note)
+        
+        # Clear fields
+        screen.ids.field_amount.text = ""
+        screen.ids.field_note.text = ""
+        self.show_alert("Expense Added!")
+        self.refresh_home_data()
+
+    def refresh_home_data(self):
+        screen = self.root.get_screen('main')
+        
+        # 1. Update List
+        expenses = db.get_expenses() # Get all
+        today_expenses = db.get_expenses(datetime.date.today().strftime('%Y-%m-%d'))
+        
+        # Calculate Total Today
+        total_today = sum(row[1] for row in today_expenses)
+        screen.ids.lbl_total_today.text = f"${total_today:,.2f}"
+
+        # Populate RecycleView
+        data = []
+        icon_map = {
+            "Food": "food", "Transport": "bus", "Shopping": "cart",
+            "Bills": "file-document", "Health": "heart", "Entertainment": "movie", "Other": "cash"
+        }
+
+        for row in expenses:
+            # row: id, amount, category, date, note
+            data.append({
+                "text": f"{row[2]} - ${row[1]:.2f}",
+                "secondary_text": f"{row[3]} | {row[4]}",
+                "icon_name": icon_map.get(row[2], "cash")
+            })
+        
+        screen.ids.rv_expenses.data = data
+        
+        # Check Budget Alert
+        self.check_daily_budget(total_today)
+
+    def check_daily_budget(self, spent_today):
+        limit = db.get_budget("daily")
+        if limit > 0 and spent_today > limit:
+            self.show_alert("Warning: Daily Budget Exceeded!")
+
+    # --- ANALYTICS ---
+    def update_analytics(self):
+        screen = self.root.get_screen('main')
+        
+        # Pie Chart Data (Category wise for today)
+        today = datetime.date.today().strftime('%Y-%m-%d')
+        expenses = db.get_expenses(today)
+        cat_data = {}
+        for row in expenses:
+            cat = row[2]
+            amt = row[1]
+            cat_data[cat] = cat_data.get(cat, 0) + amt
+        
+        screen.ids.pie_chart.data = cat_data
+        screen.ids.pie_chart.update_chart()
+
+        # Bar Chart Data (Last 7 days)
+        end_date = datetime.date.today()
+        start_date = end_date - datetime.timedelta(days=6)
+        
+        # Initialize last 7 days with 0
+        date_data = {(start_date + datetime.timedelta(days=i)).strftime('%Y-%m-%d'): 0 for i in range(7)}
+        
+        rows = db.get_expenses_by_range(start_date.strftime('%Y-%m-%d'), end_date.strftime('%Y-%m-%d'))
+        for row in rows:
+            d = row[3]
+            if d in date_data:
+                date_data[d] += row[1]
+        
+        # Simplify labels for bar chart (just day)
+        bar_data = {k[8:]: v for k, v in date_data.items()} 
+        screen.ids.bar_chart.data = bar_data
+        screen.ids.bar_chart.update_chart()
+
+    # --- BUDGET & GOALS ---
+    def set_budget_limit(self):
+        screen = self.root.get_screen('main')
+        val = screen.ids.field_budget_limit.text
+        if val:
+            db.set_budget("daily", float(val))
+            self.show_alert("Daily Limit Set!")
+            self.update_budget_ui()
+
+    def update_budget_ui(self):
+        screen = self.root.get_screen('main')
+        
+        # Update Budget Status
+        limit = db.get_budget("daily")
+        today = datetime.date.today().strftime('%Y-%m-%d')
+        spent = sum(row[1] for row in db.get_expenses(today))
+        
+        if limit > 0:
+            percent = (spent / limit) * 100
+            screen.ids.progress_budget.value = percent
+            if spent > limit:
+                screen.ids.lbl_budget_status.text = f"Status: Over Budget (${spent - limit:.2f})"
+                screen.ids.lbl_budget_status.text_color = "red"
+                screen.ids.progress_budget.color = (1, 0, 0, 1)
+            else:
+                remaining = limit - spent
+                screen.ids.lbl_budget_status.text = f"Status: Safe (${remaining:.2f} left)"
+                screen.ids.lbl_budget_status.text_color = "green"
+                screen.ids.progress_budget.color = (0.2, 0.8, 0.2, 1)
+        else:
+            screen.ids.lbl_budget_status.text = "No limit set"
+
+        # Update Goals List
+        goals = db.get_goals()
+        goals_list = screen.ids.list_goals
+        goals_list.clear_widgets()
+        
+        for g in goals:
+            item = TwoLineAvatarIconListItem(
+                text=g[1],
+                secondary_text=f"Target: ${g[2]:.2f}",
+            )
+            item.add_widget(ImageLeftWidget(icon="flag-checkered"))
+            goals_list.add_widget(item)
+
+    def add_goal(self):
+        screen = self.root.get_screen('main')
+        name = screen.ids.field_goal_name.text
+        target = screen.ids.field_goal_target.text
+        
+        if name and target:
+            db.add_goal(name, float(target), "2024-12-31") # Placeholder deadline
+            self.show_alert("Goal Added!")
+            screen.ids.field_goal_name.text = ""
+            screen.ids.field_goal_target.text = ""
+            self.update_budget_ui()
+
+    def show_alert(self, text):
+        Snackbar(text=text).open()
+
+if __name__ == '__main__':
+    ZenFinanceApp().run()

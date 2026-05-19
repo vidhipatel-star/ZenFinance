@@ -1,0 +1,199 @@
+<AdminCategoriesScreen>:
+    md_bg_color: app.mint_bg
+    # on_enter handled in py
+    
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        MDTopAppBar:
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "menu"
+                    on_release: app.root.get_screen("admin_dashboard").ids.nav_drawer.set_state("open")
+            MDTopAppBarTitle:
+                text: "Category Management"
+            MDTopAppBarTrailingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "plus"
+                    on_release: root.show_add_dialog()
+        
+        MDBoxLayout:
+            adaptive_size: True
+            pos_hint: {"center_x": .5}
+            padding: [dp(16), dp(10)]
+            MDSegmentedButton:
+                id: type_segment
+                size_hint: None, None
+                width: dp(220)
+                height: dp(36)
+                MDSegmentedButtonItem:
+                    active: True
+                    selected_icon: ""
+                    on_release: root.load_categories("Expense")
+                    MDSegmentButtonIcon:
+                        icon: "arrow-down-circle"
+                    MDSegmentButtonLabel:
+                        text: "Expense"
+                        font_style: "Label"
+                        role: "small"
+                MDSegmentedButtonItem:
+                    selected_icon: ""
+                    on_release: root.load_categories("Income")
+                    MDSegmentButtonIcon:
+                        icon: "arrow-up-circle"
+                    MDSegmentButtonLabel:
+                        text: "Income"
+                        font_style: "Label"
+                        role: "small"
+        RecycleView:
+            id: rv_categories
+            viewclass: "AdminCategoryItem"
+            RecycleBoxLayout:
+                default_size: None, dp(72)
+                default_size_hint: 1, None
+                size_hint_y: None
+                height: self.minimum_height
+                orientation: "vertical"
+                spacing: dp(4)
+                padding: dp(8)
+
+<AdminCategoryItem>:
+    MDListItemLeadingIcon:
+        icon: root.icon
+        theme_text_color: "Custom"
+        text_color: root.color
+    
+    MDListItemHeadlineText:
+        text: root.name
+    
+    MDListItemSupportingText:
+        text: root.cat_type
+        
+    # Edit Button
+    ClickableTrailingIcon:
+        icon: "pencil"
+        on_release: root.edit_category()
+
+    # Delete Button
+    ClickableTrailingIcon:
+        icon: "trash-can"
+        theme_text_color: "Custom"
+        text_color: (0.8, 0.2, 0.2, 1)
+        on_release: root.delete_category_confirm()
+
+<CategoryDialogContent>:
+    orientation: "vertical"
+    spacing: dp(16)
+    adaptive_height: True
+    padding: dp(10)
+    
+    MDTextField:
+        id: field_name
+        mode: "outlined"
+        MDTextFieldHintText:
+            text: "Category Name"
+            
+    MDBoxLayout:
+        spacing: dp(10)
+        adaptive_height: True
+        
+        MDTextField:
+            id: field_icon
+            mode: "outlined"
+            size_hint_x: 0.8
+            text: "shape"
+            MDTextFieldHintText:
+                text: "Icon Name (MDIcon)"
+        
+        MDIconButton:
+            icon: field_icon.text
+            theme_text_color: "Custom"
+            text_color: root.selected_color
+            pos_hint: {"center_y": .5}
+
+    MDBoxLayout:
+        adaptive_size: True
+        pos_hint: {"center_x": .5}
+        padding: [0, dp(5), 0, dp(10)]
+        
+        MDSegmentedButton:
+            id: toggle_type
+            size_hint: None, None
+            width: dp(200)
+            height: dp(36)
+            MDSegmentedButtonItem:
+                active: True if root.selected_type == "Expense" else False
+                selected_icon: ""
+                on_release: root.set_type("Expense")
+                MDSegmentButtonIcon:
+                    icon: "arrow-down-circle"
+                MDSegmentButtonLabel:
+                    text: "Expense"
+                    font_style: "Label"
+                    role: "small"
+            MDSegmentedButtonItem:
+                active: True if root.selected_type == "Income" else False
+                selected_icon: ""
+                on_release: root.set_type("Income")
+                MDSegmentButtonIcon:
+                    icon: "arrow-up-circle"
+                MDSegmentButtonLabel:
+                    text: "Income"
+                    font_style: "Label"
+                    role: "small"
+
+    MDLabel:
+        text: "Select Color"
+        font_style: "Label"
+        role: "medium"
+        adaptive_height: True
+        
+    MDGridLayout:
+        cols: 6
+        adaptive_height: True
+        spacing: dp(8)
+        
+        # Row 1
+        ColorSwatch:
+            color_val: (1, 0, 0, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0, 1, 0, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0, 0, 1, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (1, 1, 0, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (1, 0, 1, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0, 1, 1, 1)
+            on_release: root.set_color(self.color_val)
+            
+        # Row 2
+        ColorSwatch:
+            color_val: (0.5, 0, 0, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0, 0.5, 0, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0, 0, 0.5, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0.5, 0.5, 0.5, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (1, 0.5, 0, 1)
+            on_release: root.set_color(self.color_val)
+        ColorSwatch:
+            color_val: (0, 0, 0, 1)
+            on_release: root.set_color(self.color_val)
+
+<ColorSwatch>:
+    icon: "circle"
+    theme_text_color: "Custom"
+    text_color: self.color_val

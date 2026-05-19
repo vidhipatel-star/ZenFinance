@@ -1,0 +1,250 @@
+<SettingsScreen>:
+    name: "settings_screen"
+    md_bg_color: app.mint_bg
+
+    MDBoxLayout:
+        orientation: "vertical"
+
+        MDLabel:
+            text: "Settings"
+            font_style: "Headline"
+            role: "small"
+            halign: "center"
+            size_hint_y: None
+            height: dp(80)
+            bold: True
+            theme_text_color: "Custom"
+            text_color: app.text_primary
+
+        MDScrollView:
+            do_scroll_x: False
+
+            MDBoxLayout:
+                orientation: "vertical"
+                padding: dp(20)
+                spacing: dp(12)
+                size_hint_y: None
+                height: self.minimum_height
+
+                # ---------- DARK MODE ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Dark Mode"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                        MDSwitch:
+                            active: True if app.theme_cls.theme_style == "Dark" else False
+                            on_active: root.toggle_theme(*args)
+
+                # ---------- MONTHLY BUDGET ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(90)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: root.show_budget_dialog()
+
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        spacing: dp(6)
+
+                        MDLabel:
+                            text: "Monthly Budget"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                # ---------- BUDGET WARNING ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Budget Exceeded Warning"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                        MDSwitch:
+                            active: True
+                            on_active: root.toggle_budget_warning(*args)
+
+                # ---------- HIGH SPENDING ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: root.show_high_spend_alert()
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "High Spending Category Alert"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                        MDIcon:
+                            icon: "alert-circle-outline"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+
+                # ---------- CATEGORY ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: root.open_category_manager()
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Manage Categories"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                        MDIcon:
+                            icon: "shape-outline"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+
+                # ---------- INCOME ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: root.open_income_manager()
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Income Sources"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                        MDIcon:
+                            icon: "cash-plus"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+
+                # ---------- EXPORT ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: root.export_data()
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Export User Data"
+                            font_style: "Title"
+                            role: "small"
+                            theme_text_color: "Custom"
+                            text_color: app.text_primary
+
+                        MDIcon:
+                            icon: "database-export-outline"
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+
+                # ---------- CLEAR DATA ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: root.confirm_clear_data()
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Clear All User Data"
+                            theme_text_color: "Error"
+                            font_style: "Title"
+                            role: "small"
+
+                        MDIcon:
+                            icon: "delete"
+                            theme_text_color: "Error"
+
+                # ---------- LOGOUT ----------
+                MDCard:
+                    padding: dp(16)
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: [24]
+                    md_bg_color: app.cream_card
+                    style: "elevated"
+                    on_release: app.logout()
+
+                    MDBoxLayout:
+                        adaptive_height: True
+                        pos_hint: {"center_y": .5}
+
+                        MDLabel:
+                            text: "Logout"
+                            theme_text_color: "Error"
+                            font_style: "Title"
+                            role: "small"
+
+                        MDIcon:
+                            icon: "logout"
+                            theme_text_color: "Error"
+
+                Widget:

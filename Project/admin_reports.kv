@@ -1,0 +1,129 @@
+<AdminReportsScreen>:
+    md_bg_color: app.mint_bg
+
+    MDBoxLayout:
+        orientation: "vertical"
+
+        # ===== TOP BAR =====
+        MDTopAppBar:
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "menu"
+                    on_release: app.root.get_screen("admin_dashboard").ids.nav_drawer.set_state("open")
+
+            MDTopAppBarTitle:
+                text: "Reports & Analytics"
+
+            MDTopAppBarTrailingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "download"
+                    on_release: root.download_report()
+
+        # ===== CONTENT =====
+        ScrollView:
+            do_scroll_x: False
+
+            MDBoxLayout:
+                orientation: "vertical"
+                padding: dp(16)
+                spacing: dp(20)
+                adaptive_height: True
+
+                # ===== PERIOD BUTTONS =====
+                MDBoxLayout:
+                    adaptive_height: True
+                    spacing: dp(10)
+
+                    MDButton:
+                        style: "tonal"
+                        on_release: root.set_period("This Month")
+                        MDButtonText:
+                            text: "This Month"
+
+                    MDButton:
+                        style: "tonal"
+                        on_release: root.set_period("Last Month")
+                        MDButtonText:
+                            text: "Last Month"
+
+                    MDButton:
+                        style: "tonal"
+                        on_release: root.set_period("This Year")
+                        MDButtonText:
+                            text: "This Year"
+
+                # ===== REPORT TITLE =====
+                MDLabel:
+                    id: lbl_report_title
+                    text: "Report: All Time"
+                    font_style: "Title"
+                    halign: "center"
+                    adaptive_height: True
+
+                # ===== SUMMARY GRID =====
+                MDGridLayout:
+                    cols: 2
+                    spacing: dp(12)
+                    adaptive_height: True
+                    row_force_default: True
+                    row_default_height: dp(130)
+
+                    # ===== TOTAL INCOME =====
+                    MDCard:
+                        md_bg_color: app.cream_card
+                        radius: dp(16)
+                        padding: dp(12)
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: dp(12)
+                            pos_hint: {"center_y": .5}
+
+                            MDLabel:
+                                text: "Total Income"
+                                halign: "center"
+                                theme_text_color: "Secondary"
+
+                            MDLabel:
+                                id: val_income
+                                text: "$0.00"
+                                halign: "center"
+                                font_style: "Headline"
+                                bold: True
+
+                    # ===== TOTAL EXPENSES (SAME DESIGN AS INCOME) =====
+                    MDCard:
+                        md_bg_color: app.cream_card
+                        radius: dp(16)
+                        padding: dp(12)
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: dp(12)
+                            pos_hint: {"center_y": .5}
+
+                            MDLabel:
+                                text: "Total Expenses"
+                                halign: "center"
+                                theme_text_color: "Secondary"
+
+                            MDLabel:
+                                id: val_expense
+                                text: "$0.00"
+                                halign: "center"
+                                font_style: "Headline"
+                                bold: True
+
+                # ===== PLACEHOLDER =====
+                MDCard:
+                    style: "outlined"
+                    size_hint_y: None
+                    height: dp(80)
+                    radius: dp(14)
+                    padding: dp(14)
+
+                    MDLabel:
+                        text: "Detailed graphs will appear here in future updates."
+                        halign: "center"
+                        valign: "middle"
+                        theme_text_color: "Hint"

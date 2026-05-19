@@ -1,0 +1,72 @@
+<ManageCategoriesScreen>:
+    name: "manage_categories"
+    md_bg_color: app.mint_bg
+
+    MDBoxLayout:
+        orientation: "vertical"
+
+        MDTopAppBar:
+            type: "small"
+            md_bg_color: app.mint_bg
+            
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "arrow-left"
+                    on_release: root.go_back()
+            
+            MDTopAppBarTitle:
+                text: "Manage Categories"
+        
+        MDBoxLayout:
+            adaptive_size: True
+            pos_hint: {"center_x": .5}
+            padding: [0, dp(10)]
+            spacing: dp(8)
+
+            MDButton:
+                id: btn_tab_expense
+                style: "tonal"
+                theme_bg_color: "Custom"
+                md_bg_color: 1, 0.9, 0.9, 1
+                on_release: root.load_categories("Expense")
+                
+                MDButtonIcon:
+                    icon: "arrow-down-circle"
+                    theme_text_color: "Custom"
+                    text_color: 0.9, 0.2, 0.2, 1
+                    
+                MDButtonText:
+                    text: "EXPENSES"
+                    theme_text_color: "Custom"
+                    text_color: 0.9, 0.2, 0.2, 1
+
+            MDButton:
+                id: btn_tab_income
+                style: "outlined"
+                theme_bg_color: "Custom"
+                md_bg_color: 0, 0, 0, 0
+                on_release: root.load_categories("Income")
+                
+                MDButtonIcon:
+                    icon: "arrow-up-circle"
+                    theme_text_color: "Custom"
+                    text_color: 0.2, 0.7, 0.3, 1
+                    
+                MDButtonText:
+                    text: "INCOME"
+                    theme_text_color: "Custom"
+                    text_color: 0.2, 0.7, 0.3, 1
+
+        MDScrollView:
+            MDBoxLayout:
+                id: list_container
+                orientation: "vertical"
+                adaptive_height: True
+                padding: "12dp"
+                spacing: "8dp"
+
+    MDFabButton:
+        icon: "plus"
+        style: "standard"
+        pos_hint: {"right": .95, "bottom": .05}
+        on_release: root.show_add_dialog()

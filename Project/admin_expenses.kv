@@ -1,0 +1,107 @@
+<AdminExpensesScreen>:
+    md_bg_color: app.mint_bg
+    on_enter: root.load_expenses()
+    
+    MDBoxLayout:
+        orientation: "vertical"
+        
+        MDTopAppBar:
+            MDTopAppBarLeadingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "menu"
+                    on_release: app.root.get_screen("admin_dashboard").ids.nav_drawer.set_state("open")
+            MDTopAppBarTitle:
+                text: "Expense Monitor"
+            MDTopAppBarTrailingButtonContainer:
+                MDActionTopAppBarButton:
+                    icon: "file-export"
+                    on_release: root.export_current_view()
+        
+        # Filters
+        MDBoxLayout:
+            adaptive_height: True
+            padding: dp(12)
+            spacing: dp(12)
+            
+            ScrollView:
+                do_scroll_x: True
+                do_scroll_y: False
+                bar_width: 0
+                size_hint_y: None
+                height: dp(50)
+                
+                MDBoxLayout:
+                    adaptive_size: True
+                    spacing: dp(12)
+                    padding: [dp(4), 0]
+            
+                    MDButton:
+                        style: "outlined"
+                        on_release: root.open_user_filter()
+                        MDButtonText:
+                            id: btn_filter_user
+                            text: "User: All"
+                    
+                    MDButton:
+                        style: "outlined"
+                        on_release: root.open_cat_filter()
+                        MDButtonText:
+                            id: btn_filter_cat
+                            text: "Cat: All"
+                    
+                    MDButton:
+                        style: "outlined"
+                        on_release: root.open_month_filter()
+                        MDButtonText:
+                            id: btn_filter_month
+                            text: "Month: All"
+
+                    MDButton:
+                        style: "outlined"
+                        on_release: root.open_year_filter()
+                        MDButtonText:
+                            id: btn_filter_year
+                            text: "Year: All"
+
+        RecycleView:
+            id: rv_expenses
+            viewclass: "AdminExpenseItem"
+            
+            RecycleBoxLayout:
+                default_size: None, dp(80)
+                default_size_hint: 1, None
+                size_hint_y: None
+                height: self.minimum_height
+                orientation: "vertical"
+                spacing: dp(10)
+                padding: dp(16)
+
+    MDFabButton:
+        icon: "plus"
+        style: "standard"
+        pos_hint: {"right": .95, "bottom": .05}
+        on_release: root.show_add_edit_dialog()
+
+<AdminExpenseItem>:
+    MDListItemLeadingIcon:
+        icon: root.icon
+        theme_text_color: "Custom"
+        text_color: app.theme_cls.primaryColor
+        pos_hint: {"center_y": .5}
+    
+    MDListItemHeadlineText:
+        text: root.category
+    
+    MDListItemSupportingText:
+        text: root.user + " | " + root.date
+        
+    MDListItemTertiaryText:
+        text: root.amount
+        theme_text_color: "Custom"
+        text_color: (0.8, 0.2, 0.2, 1) if root.icon == "cash-minus" else (0.2, 0.7, 0.3, 1)
+
+    # Edit Button
+    ClickableTrailingIcon:
+        icon: "pencil"
+        on_release: root.parent.parent.parent.parent.show_add_edit_dialog(root.get_expense_data())
+

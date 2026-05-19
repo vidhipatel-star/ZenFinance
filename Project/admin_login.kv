@@ -1,0 +1,77 @@
+<AdminLoginScreen>:
+    name: "admin_login"
+    md_bg_color: app.mint_bg
+
+    MDFloatLayout:
+        md_bg_color: app.mint_bg
+
+        MDCard:
+            orientation: "vertical"
+            size_hint: 0.88, None
+            height: dp(450)
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+            padding: dp(25)
+            spacing: dp(15)
+            radius: [32]
+            md_bg_color: app.cream_card
+            style: "elevated"
+            shadow_softness: 20
+            shadow_offset: (0, 4)
+            
+            MDIcon:
+                icon: "shield-account"
+                font_size: dp(64)
+                halign: "center"
+                pos_hint: {"center_x": 0.5}
+                theme_text_color: "Custom"
+                text_color: app.theme_cls.primaryColor
+
+            MDLabel:
+                text: "Admin Portal"
+                font_style: "Headline"
+                role: "small"
+                bold: True
+                halign: "center"
+                adaptive_height: True
+
+            MDTextField:
+                id: admin_user
+                mode: "outlined"
+                MDTextFieldHintText:
+                    text: "Username"
+                MDTextFieldTrailingIcon:
+                    icon: "account"
+
+            MDTextField:
+                id: admin_pass
+                mode: "outlined"
+                password: True
+                MDTextFieldHintText:
+                    text: "Password"
+                MDTextFieldTrailingIcon:
+                    icon: "lock"
+
+            MDLabel:
+                id: error_label
+                text: ""
+                theme_text_color: "Error"
+                font_style: "Body"
+                role: "small"
+                halign: "center"
+                adaptive_height: True
+
+            MDButton:
+                style: "filled"
+                size_hint_x: 1
+                on_release: root.do_admin_login(admin_user.text, admin_pass.text)
+                MDButtonText:
+                    text: "ADMIN LOGIN"
+                    pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+            MDButton:
+                style: "text"
+                pos_hint: {"center_x": 0.5}
+                on_release: app.root.current = "login"
+                MDButtonText:
+                    text: "Back to User Login"
+                    text_color: app.soft_gray

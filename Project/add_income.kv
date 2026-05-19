@@ -1,0 +1,249 @@
+#:kivy 2.3.0
+
+#:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
+
+<AddIncomeScreen>:
+    transaction_type: "Income"
+    date: root.today_date
+
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(16)
+
+        canvas.before:
+            Color:
+                rgba: rgba("#F9FAFB")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Top Bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(10)
+
+            Button:
+                text: "<"
+                size_hint_x: None
+                width: dp(50)
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: 0,0,0,1
+                on_press: root.manager.current = "home"
+                canvas.before:
+                    Color:
+                        rgba: rgba("#E5E7EB")
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+            Label:
+                text: "Add Transaction"
+                font_size: "20sp"
+                bold: True
+                color: 0,0,0,1
+                halign: "left"
+                valign: "middle"
+
+        # Income / Expense Toggle Buttons
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            spacing: dp(8)
+
+            ToggleButton:
+                text: "Income"
+                group: "type"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: (1,1,1,1) if root.transaction_type == "Income" else (0,0,0,1)
+                on_press: root.manager.current = "add_income"
+                canvas.before:
+                    Color:
+                        rgba: (0.0, 0.6, 0.35, 1) if root.transaction_type == "Income" else (1,1,1,1)
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(12)]
+
+            ToggleButton:
+                text: "Expense"
+                group: "type"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: (1,1,1,1) if root.transaction_type == "Expense" else (0,0,0,1)
+                on_press: root.manager.current = "add_expense"
+                canvas.before:
+                    Color:
+                        rgba: (0.0, 0.6, 0.35, 1) if root.transaction_type == "Expense" else (1,1,1,1)
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(12)]
+
+        # Amount
+        Label:
+            text: "Amount"
+            size_hint_y: None
+            height: dp(20)
+            bold: True
+            color: 0,0,0,1
+            halign: "left"
+            text_size: self.width, None
+
+        TextInput:
+            id: amount_input
+            text: root.amount
+            multiline: False
+            size_hint_y: None
+            height: dp(50)
+            input_filter: "float"
+            padding: [dp(10), dp(10), dp(10), dp(10)]
+            font_size: "18sp"
+            background_normal: ""
+            background_color: 1,1,1,1
+            foreground_color: 0,0,0,1
+            cursor_color: 0,0.6,0.35,1
+            on_text: root.amount = self.text
+            canvas.before:
+                Color:
+                    rgba: 0,0.6,0.35,1
+                Line:
+                    width: 1.5
+                    rounded_rectangle: self.x, self.y, self.width, self.height, dp(10)
+
+        # Date
+        Label:
+            text: "Date"
+            size_hint_y: None
+            height: dp(20)
+            bold: True
+            color: 0,0,0,1
+            halign: "left"
+            text_size: self.width, None
+
+        Button:
+            size_hint_y: None
+            height: dp(50)
+            background_normal: ""
+            background_color: 0,0,0,0
+            color: 0,0,0,1
+            text: f"📅  {root.date}"
+            halign: "left"
+            canvas.before:
+                Color:
+                    rgba: 1,1,1,1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(10)]
+
+        # Income Source
+        Label:
+            text: "Income Source"
+            size_hint_y: None
+            height: dp(20)
+            bold: True
+            color: 0,0,0,1
+            halign: "left"
+            text_size: self.width, None
+
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(10)
+            spacing: dp(10)
+            size_hint_y: None
+            height: dp(160)
+
+            canvas.before:
+                Color:
+                    rgba: 1,1,1,1
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(12)]
+
+            ScrollView:
+                do_scroll_x: False
+                GridLayout:
+                    id: sources_grid
+                    cols: 1
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(8)
+
+        # Bottom Buttons
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            spacing: dp(12)
+
+            Button:
+                text: "Save Transaction"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: 1,1,1,1
+                bold: True
+                on_press: root.save_transaction()
+                canvas.before:
+                    Color:
+                        rgba: rgba("#10B981")
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(14)]
+
+            Button:
+                text: "Save & Add Another"
+                background_normal: ""
+                background_color: 0,0,0,0
+                color: rgba("#10B981")
+                bold: True
+                on_press: root.save_and_add_another()
+                canvas.before:
+                    Color:
+                        rgba: rgba("#10B981")
+                    Line:
+                        width: 1.5
+                        rounded_rectangle: self.x, self.y, self.width, self.height, dp(14)
+
+
+# Custom Income Source Item
+<IncomeSourceItem@ButtonBehavior+BoxLayout>:
+    icon: ""
+    text: ""
+    selected: False
+    padding: dp(8)
+    spacing: dp(10)
+    size_hint_y: None
+    height: dp(40)
+
+    canvas.before:
+        Color:
+            rgba: (0.6, 0.4, 1, 0.15) if root.selected else (1,1,1,1)
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(8)]
+
+    Label:
+        text: root.icon
+        font_size: "20sp"
+        size_hint_x: None
+        width: dp(30)
+        halign: "center"
+        valign: "middle"
+        color: (0.4, 0, 0.8, 1) if root.selected else (0.5, 0.5, 0.5, 1)
+        text_size: self.size
+
+    Label:
+        text: root.text
+        font_size: "16sp"
+        halign: "left"
+        valign: "middle"
+        text_size: self.size
+        color: (0,0,0,1) if root.selected else (0.25,0.25,0.25,1) 

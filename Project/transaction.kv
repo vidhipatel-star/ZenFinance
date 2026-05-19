@@ -1,0 +1,268 @@
+
+# ----------------- REFLOWED TO FIX INDENTATION AND STRUCTURE -----------------
+
+# Transaction Group Widget (Month/Year Header)
+<TransactionGroup@MDBoxLayout>:
+    month_year: ""
+    transaction_count: 0
+    expanded: True
+    orientation: "vertical"
+    adaptive_height: True
+    spacing: dp(10)
+    
+    MDBoxLayout:
+        size_hint_y: None
+        height: dp(40)
+        padding: [0, dp(5)]
+        
+        MDLabel:
+            text: root.month_year
+            font_style: "Title"
+            role: "medium"
+            bold: True
+            theme_text_color: "Custom"
+            text_color: app.text_primary
+            size_hint_x: 0.6
+        
+        MDLabel:
+            text: f"{root.transaction_count} transactions"
+            font_style: "Body"
+            role: "small"
+            theme_text_color: "Custom"
+            text_color: app.text_secondary
+            halign: "right"
+            size_hint_x: 0.35
+        
+        MDIconButton:
+            icon: "chevron-down" if root.expanded else "chevron-right"
+            size_hint_x: 0.05
+            theme_text_color: "Custom"
+            text_color: app.text_secondary
+
+# Individual Transaction Card
+<TransactionCard@MDCard>:
+    category: ""
+    description: ""
+    amount: 0.0
+    transaction_type: "Expense"
+    category_icon: "cash"
+    category_color: [0.8, 0.8, 0.8, 1]
+    
+    size_hint_y: None
+    height: dp(75)
+    radius: [16]
+    md_bg_color: app.cream_card
+    style: "elevated"
+    shadow_softness: 8
+    shadow_offset: (0, 2)
+    padding: dp(15)
+    orientation: "horizontal"
+    spacing: dp(15)
+    
+    # Category Icon Circle
+    MDFloatLayout:
+        size_hint: None, None
+        size: dp(45), dp(45)
+        
+        canvas.before:
+            Color:
+                rgba: root.category_color
+            Ellipse:
+                pos: self.pos
+                size: self.size
+        
+        MDIcon:
+            icon: root.category_icon
+            font_size: "24sp"
+            theme_text_color: "Custom"
+            text_color: 1, 1, 1, 1
+            pos_hint: {"center_x": 0.5, "center_y": 0.5}
+    
+    # Category and Description
+    MDBoxLayout:
+        orientation: "vertical"
+        spacing: dp(2)
+        size_hint_x: 0.5
+        
+        MDLabel:
+            text: root.category
+            font_style: "Body"
+            role: "large"
+            bold: True
+            theme_text_color: "Custom"
+            text_color: app.text_primary
+        
+        MDLabel:
+            text: root.description
+            font_style: "Body"
+            role: "small"
+            theme_text_color: "Custom"
+            text_color: app.text_secondary
+    
+    # Amount
+    MDLabel:
+        text: f"{'-' if root.transaction_type == 'Expense' else '+'}₹{root.amount:,.2f}"
+        font_style: "Title"
+        role: "medium"
+        bold: True
+        halign: "right"
+        theme_text_color: "Custom"
+        text_color: (0.9, 0.2, 0.2, 1) if root.transaction_type == "Expense" else (0.2, 0.7, 0.3, 1)
+
+<TransactionsScreen>:
+    name: "transactions_screen"
+    
+    MDFloatLayout:
+        # Dynamic Background
+        canvas.before:
+            Color:
+                rgba: app.mint_bg
+            Rectangle:
+                pos: self.pos
+                size: self.size
+        
+        # Main Content
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: 0
+            spacing: 0
+            
+            # Top Section - Header
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(70)
+                padding: [dp(20), dp(15), dp(20), dp(15)]
+                spacing: dp(10)
+                md_bg_color: app.mint_bg
+                
+                MDLabel:
+                    text: "Transactions"
+                    font_style: "Headline"
+                    role: "small"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: app.text_primary
+                    size_hint_x: 0.75
+                
+                Widget:
+                    size_hint_x: 0.05
+                
+                MDIconButton:
+                    id: btn_export
+                    icon: "download"
+                    size_hint: None, None
+                    size: dp(45), dp(45)
+                    pos_hint: {"center_y": 0.5}
+                    theme_bg_color: "Custom"
+                    md_bg_color: app.cream_card
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.primaryColor
+                    on_release: root.show_export_menu()
+            
+            # Search Bar
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(60)
+                padding: [dp(20), 0, dp(20), dp(10)]
+                
+                MDTextField:
+                    id: search_field
+                    mode: "filled"
+                    radius: [20]
+                    size_hint_y: None
+                    height: dp(50)
+                    fill_color_normal: app.cream_card
+                    text_color_normal: app.text_primary
+                    on_text: root.on_search(self.text)
+                    MDTextFieldHintText:
+                        text: "Search transactions…"
+                        text_color_normal: app.text_secondary
+                    MDTextFieldLeadingIcon:
+                        icon: "magnify"
+                        theme_text_color: "Custom"
+                        text_color: app.text_secondary
+            
+            # Filter Dropdowns
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(60)
+                padding: [dp(20), 0, dp(20), dp(10)]
+                spacing: dp(10)
+                
+                MDButton:
+                    id: btn_type_filter
+                    style: "outlined"
+                    theme_bg_color: "Custom"
+                    md_bg_color: app.cream_card
+                    radius: [16]
+                    size_hint_x: 0.33
+                    on_release: root.open_type_filter()
+                    MDButtonText:
+                        text: root.current_type if root.current_type != "ALL" else "All"
+                        theme_text_color: "Custom"
+                        text_color: app.text_primary
+                
+                MDButton:
+                    id: btn_cat_filter
+                    style: "outlined"
+                    theme_bg_color: "Custom"
+                    md_bg_color: app.cream_card
+                    radius: [16]
+                    size_hint_x: 0.4
+                    on_release: root.open_category_filter()
+                    MDButtonText:
+                        text: root.current_category if root.current_category != "ALL" else "Categories"
+                        theme_text_color: "Custom"
+                        text_color: app.text_primary
+                
+                MDButton:
+                    id: btn_year_filter
+                    style: "outlined"
+                    theme_bg_color: "Custom"
+                    md_bg_color: app.cream_card
+                    radius: [16]
+                    size_hint_x: 0.27
+                    on_release: root.open_year_filter()
+                    MDButtonText:
+                        text: root.current_year if root.current_year != "ALL" else "All Years"
+                        theme_text_color: "Custom"
+                        text_color: app.text_primary
+            
+            # Scrollable Transaction List
+            MDScrollView:
+                MDBoxLayout:
+                    id: transactions_container
+                    orientation: "vertical"
+                    adaptive_height: True
+                    padding: [dp(20), 0, dp(20), dp(100)]
+                    spacing: dp(20)
+                    
+                    # Placeholder - will be populated dynamically
+                    MDLabel:
+                        id: empty_label
+                        text: "No transactions found"
+                        halign: "center"
+                        font_style: "Body"
+                        role: "large"
+                        theme_text_color: "Custom"
+                        text_color: app.text_secondary
+                        size_hint_y: None
+                        height: dp(200)
+
+            # Fixed Footer for Add Button
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(80)
+                padding: [dp(20), dp(10)]
+                md_bg_color: 0, 0, 0, 0 # Transparent background
+                
+                Widget: # Spacer to push FAB to the right
+                
+                MDFabButton:
+                    icon: "plus"
+                    style: "standard"
+                    theme_bg_color: "Custom"
+                    md_bg_color: app.theme_cls.primaryColor
+                    theme_icon_color: "Custom"
+                    icon_color: [1, 1, 1, 1]
+                    on_release: root.show_add_edit_dialog()
